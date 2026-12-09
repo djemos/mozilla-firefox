@@ -206,17 +206,17 @@ rm -rf firefox-unpack
 cd firefox-$RELEASEVER || exit 1
 
 # Delete object directory if it was mistakenly included in the tarball:
-rm -rf obj-x86_64-pc-linux-gnu
+rm -rf obj-x86_64-pc-linux-gnu obj-x86_64-unknown-linux-gnu
 
-if [ "$ARCH" = "i686" ]; then
+#if [ "$ARCH" = "i686" ]; then
 # Fix Vulkan handles assigned to nullptr
-sed -i 's/mNv12Image\[buf\] = nullptr;/mNv12Image[buf] = VK_NULL_HANDLE;/g' dom/media/platforms/ffmpeg/FFmpegVulkanVideoDecoder.cpp || exit 1
-sed -i 's/mNv12Image\[i\] = nullptr;/mNv12Image[i] = VK_NULL_HANDLE;/g' dom/media/platforms/ffmpeg/FFmpegVulkanVideoDecoder.cpp || exit 1
-sed -i 's/ = nullptr;/ = VK_NULL_HANDLE;/g' dom/media/platforms/ffmpeg/FFmpegVulkanVideoDecoder.cpp || exit 1
+#sed -i 's/mNv12Image\[buf\] = nullptr;/mNv12Image[buf] = VK_NULL_HANDLE;/g' dom/media/platforms/ffmpeg/FFmpegVulkanVideoDecoder.cpp || exit 1
+#sed -i 's/mNv12Image\[i\] = nullptr;/mNv12Image[i] = VK_NULL_HANDLE;/g' dom/media/platforms/ffmpeg/FFmpegVulkanVideoDecoder.cpp || exit 1
+#sed -i 's/ = nullptr;/ = VK_NULL_HANDLE;/g' dom/media/platforms/ffmpeg/FFmpegVulkanVideoDecoder.cpp || exit 1
 
 # Fix build failures due to missing types like uint32_t
-sed -i '1s/^/#include <cstdint>\n/' dom/media/webaudio/blink/DenormalDisabler.h || exit 1
-fi
+#sed -i '1s/^/#include <cstdint>\n/' dom/media/webaudio/blink/DenormalDisabler.h || exit 1
+#fi
 
 # Prevent failures building gkrust by suppressing useless warnings:
 sed -i.allow-warnings -e '/#!\[deny(warnings)\]/a #![allow(unused_imports)]' \
@@ -226,10 +226,15 @@ sed -i.allow-warnings -e '/#!\[deny(warnings)\]/a #![allow(unused_imports)]' \
 zcat $CWD/ff.ui.scrollToClick.diff.gz | patch -p1 --verbose || exit 1
 
 # Don't enable LTO for Rust unless the whole build uses it:
-zcat $CWD/0027-LTO-Only-enable-LTO-for-Rust-when-complete-build-use.patch.gz | patch -p1 --verbose || exit 1
+#zcat $CWD/0027-LTO-Only-enable-LTO-for-Rust-when-complete-build-use.patch.gz | patch -p1 --verbose || exit 1
+
+# Missing typedefs on i686:
+#if [ "$ARCH" = "i686" ]; then
+#  cat $CWD/uint8_t.uint32_t.missing.typedefs.32-bit.patch | patch -p1 --verbose || exit 1
+#fi
 
 # Don't define a function that's included starting in glibc-2.36:
-zcat $CWD/arc4random_buf.glibc-2.36.diff.gz | patch -p1 --verbose || exit 1
+#zcat $CWD/arc4random_buf.glibc-2.36.diff.gz | patch -p1 --verbose || exit 1
 
 # Pending:
 #cat $CWD/firefox.glibc-2.43.patch | patch -p1 --verbose || exit 1
